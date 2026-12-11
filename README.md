@@ -58,3 +58,16 @@ npm run dist                                  → dist\PSM-Tasks-Setup-<version>
 - Closing the window keeps it in the **tray** (bottom-right, near the clock) so reminders keep ringing.
   Right-click the tray icon: Open, Reload, Change server address, Check for updates, Quit.
 - Links to Notion, Google Docs and WhatsApp open in the normal browser.
+
+## Mac
+
+Each release also has `PSM-Tasks-<version>-mac.dmg` (one file for Intel and Apple-chip Macs).
+
+1. Download the `.dmg`, open it, drag **PSM Tasks** into **Applications**.
+2. First start: right-click the app → **Open** → **Open**. On newer macOS, if it is blocked:
+   System Settings → **Privacy & Security** → scroll down → **Open Anyway**.
+3. If macOS says the app "is damaged", run once in Terminal: `xattr -cr "/Applications/PSM Tasks.app"`, then open it again.
+
+The Mac app is not signed with a paid Apple Developer ID, so it does not update itself: everything inside it
+(pages, features) still updates from the server, and a new window version is installed by downloading the new `.dmg`.
+Alternative without any warnings: open the server address in **Safari → File → Add to Dock** (macOS 14+), or Chrome → Install.
