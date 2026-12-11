@@ -1,7 +1,7 @@
 {
   "name": "psm-tasks-desktop",
   "productName": "PSM Tasks",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "PSM Tasks for Windows: placement tracker for the PSM team and ASEs",
   "main": "main.js",
   "private": true,
