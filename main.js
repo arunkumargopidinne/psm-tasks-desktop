@@ -82,7 +82,8 @@ function createWindow() {
 }
 
 function createTray() {
-  tray = new Tray(nativeImage.createFromPath(ICON).resize({ width: 16, height: 16 }));
+  const img = nativeImage.createFromPath(ICON).resize({ width: process.platform === 'darwin' ? 18 : 16, height: process.platform === 'darwin' ? 18 : 16 });
+  tray = new Tray(img);
   tray.setToolTip('PSM Tasks');
   tray.on('click', showWindow);
   tray.setContextMenu(Menu.buildFromTemplate([
@@ -125,6 +126,15 @@ ipcMain.on('psm:focus', () => showWindow());
 // ---------- self-update from GitHub Releases ----------
 let updater = null;
 function checkUpdates(manual = false) {
+  // macOS lets an app replace itself only when it is signed with a paid Apple Developer ID; the free Mac build
+  // does not self-update (its pages still update from the server). New versions: download the .dmg again.
+  if (process.platform === 'darwin') {
+    if (manual) {
+      dialog.showMessageBox({ message: 'On Mac, download the newest .dmg from the PSM Tasks download page to update the app window.', detail: 'Everything inside the app (pages and features) already updates by itself.', buttons: ['Open download page', 'OK'] })
+        .then((r) => r.response === 0 && shell.openExternal('https://github.com/arunkumargopidinne/psm-tasks-desktop/releases/latest'));
+    }
+    return;
+  }
   if (!app.isPackaged) {
     if (manual) dialog.showMessageBox({ message: 'Updates are checked only in the installed app.' });
     return;
@@ -164,4 +174,6 @@ app.whenReady().then(() => {
   }
 });
 app.on('before-quit', () => { quitting = true; });
+// Mac: clicking the Dock icon brings the window back (it is hidden when closed)
+app.on('activate', () => showWindow());
 app.on('window-all-closed', (e) => e.preventDefault?.());

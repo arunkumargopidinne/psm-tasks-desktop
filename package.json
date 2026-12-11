@@ -1,14 +1,15 @@
 {
   "name": "psm-tasks-desktop",
   "productName": "PSM Tasks",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "PSM Tasks for Windows: placement tracker for the PSM team and ASEs",
   "main": "main.js",
   "private": true,
   "scripts": {
     "start": "electron .",
     "dist": "electron-builder --win --publish never",
-    "release": "electron-builder --win --publish always"
+    "release": "electron-builder --win --publish always",
+    "dist:mac": "electron-builder --mac --publish never"
   },
   "dependencies": {
     "electron-updater": "^6.8.11"
@@ -50,6 +51,24 @@
         "repo": "psm-tasks-desktop",
         "releaseType": "release"
       }
-    ]
+    ],
+    "mac": {
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "universal"
+          ]
+        }
+      ],
+      "icon": "build/icon.png",
+      "category": "public.app-category.productivity",
+      "identity": "-",
+      "hardenedRuntime": false
+    },
+    "dmg": {
+      "title": "PSM Tasks ${version}",
+      "artifactName": "PSM-Tasks-${version}-mac.${ext}"
+    }
   }
 }

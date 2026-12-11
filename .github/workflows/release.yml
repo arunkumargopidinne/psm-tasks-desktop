@@ -1,5 +1,5 @@
-# Builds the Windows installer and publishes it as a GitHub Release when you push a version tag (e.g. v1.0.1).
-# Installed apps find the new release and update themselves.
+# Push a version tag (e.g. v1.0.4): GitHub creates the release, then builds the Windows installer (.exe) and the
+# Mac installer (.dmg) and attaches both. Installed Windows apps update themselves from it.
 name: Release desktop app
 on:
   push:
@@ -7,7 +7,14 @@ on:
 permissions:
   contents: write
 jobs:
-  build:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - run: gh release create "${{ github.ref_name }}" --repo "${{ github.repository }}" --title "PSM Tasks ${{ github.ref_name }}" --notes "Windows: download PSM-Tasks-Setup-*.exe and double-click it (installed apps update themselves). Mac: download PSM-Tasks-*-mac.dmg, open it and drag PSM Tasks to Applications; the first time, right-click the app and choose Open."
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+  windows:
+    needs: release
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
@@ -15,11 +22,20 @@ jobs:
         with:
           node-version: 22
       - run: npm ci
-      # Create the release first: the builder then only adds files to it (it can otherwise create two releases at once).
-      - run: gh release create "${{ github.ref_name }}" --title "PSM Tasks ${{ github.ref_name }}" --notes "Download PSM-Tasks-Setup-*.exe below and double-click it. Installed apps update themselves."
-        shell: bash
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - run: npx electron-builder --win --publish always
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+  mac:
+    needs: release
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      # no paid Apple Developer ID: the app is ad-hoc signed (needed for Apple Silicon) and not notarized
+      - run: npx electron-builder --mac --publish always
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
