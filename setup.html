@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>PSM Tasks</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center; font-family: 'Segoe UI', system-ui, sans-serif;
+         background: radial-gradient(120% 90% at 0% 0%, #22365a 0%, #0e1a2e 55%, #09121f 100%); color: #e8ecf3; }
+  .card { width: min(460px, 92vw); background: #fff; color: #17202f; border-radius: 18px; padding: 28px; box-shadow: 0 18px 48px rgba(0,0,0,.35); }
+  .brand { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
+  .mark { width: 44px; height: 44px; border-radius: 12px; background: #0e1a2e; border: 1.5px solid #c9a35e; color: #d8b66e; display: flex; align-items: center; justify-content: center; font: 700 24px Georgia, serif; }
+  h1 { font: 600 22px Georgia, serif; margin: 0; color: #0e1a2e; }
+  p { color: #69707e; font-size: 14px; line-height: 1.5; margin: 6px 0 16px; }
+  label { font-size: 13px; font-weight: 600; color: #3a4250; }
+  input { width: 100%; margin-top: 6px; padding: 11px 12px; font-size: 15px; border: 1px solid #ddd6c8; border-radius: 10px; }
+  input:focus { outline: none; border-color: #b98b45; box-shadow: 0 0 0 3px #f7efe1; }
+  .row { display: flex; gap: 10px; margin-top: 16px; }
+  button { flex: 1; min-height: 42px; border-radius: 10px; border: 0; font-size: 15px; font-weight: 600; cursor: pointer; }
+  .primary { background: #1b3358; color: #fff; } .ghost { background: #efebe3; color: #17202f; }
+  .error { background: #fbeae8; color: #8c1d17; border-radius: 10px; padding: 10px 12px; font-size: 13px; margin-bottom: 12px; display: none; }
+</style>
+</head>
+<body>
+  <form class="card" id="f">
+    <div class="brand"><div class="mark">P</div><div><h1>PSM Tasks</h1></div></div>
+    <div class="error" id="err"></div>
+    <p>Enter the address of your team's PSM Tasks server (your admin shares it, e.g. https://psm-pc.tail1234.ts.net). You only do this once.</p>
+    <label for="url">Server address</label>
+    <input id="url" placeholder="https://..." autofocus required>
+    <div class="row">
+      <button type="button" class="ghost" id="retry">Try again</button>
+      <button class="primary" id="go">Connect</button>
+    </div>
+  </form>
+<script>
+  const q = new URLSearchParams(location.search);
+  const err = document.getElementById('err'), input = document.getElementById('url'), go = document.getElementById('go');
+  input.value = q.get('url') || '';
+  if (q.get('error')) { err.textContent = q.get('error'); err.style.display = 'block'; }
+  document.getElementById('retry').onclick = () => window.psmDesktop.retry();
+  document.getElementById('f').onsubmit = async (e) => {
+    e.preventDefault();
+    go.disabled = true; go.textContent = 'Connecting...';
+    const r = await window.psmDesktop.setServer(input.value);
+    if (!r.ok) { err.textContent = r.error; err.style.display = 'block'; go.disabled = false; go.textContent = 'Connect'; }
+  };
+</script>
+</body>
+</html>

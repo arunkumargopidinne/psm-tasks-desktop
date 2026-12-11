@@ -1,0 +1,55 @@
+{
+  "name": "psm-tasks-desktop",
+  "productName": "PSM Tasks",
+  "version": "1.0.0",
+  "description": "PSM Tasks for Windows: placement tracker for the PSM team and ASEs",
+  "main": "main.js",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win --publish never",
+    "release": "electron-builder --win --publish always"
+  },
+  "dependencies": {
+    "electron-updater": "^6.8.11"
+  },
+  "devDependencies": {
+    "electron": "^45.7.0",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "com.psm.tasks",
+    "productName": "PSM Tasks",
+    "artifactName": "PSM-Tasks-Setup-${version}.${ext}",
+    "files": [
+      "main.js",
+      "preload.js",
+      "setup.html",
+      "app-config.json",
+      "build/icon.png"
+    ],
+    "directories": {
+      "output": "dist"
+    },
+    "win": {
+      "target": "nsis",
+      "icon": "build/icon.png"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "runAfterFinish": true,
+      "createDesktopShortcut": "always",
+      "createStartMenuShortcut": true,
+      "shortcutName": "PSM Tasks"
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "arunkumargopidinne",
+        "repo": "psm-tasks-desktop",
+        "releaseType": "release"
+      }
+    ]
+  }
+}
