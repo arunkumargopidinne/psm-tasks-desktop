@@ -17,7 +17,9 @@ function writeSettings(s) {
   fs.mkdirSync(path.dirname(SETTINGS()), { recursive: true });
   fs.writeFileSync(SETTINGS(), JSON.stringify(s, null, 2));
 }
-const serverUrl = () => String(readSettings().serverUrl || process.env.PSM_SERVER_URL || '').replace(/\/+$/, '');
+// the server's address changed: apps that saved the old one move to the new one
+const MOVED = { 'https://arung.tailaa5aa0.ts.net': 'https://nxtwaveintensive.tailaa5aa0.ts.net' };
+const serverUrl = () => { const u = String(readSettings().serverUrl || process.env.PSM_SERVER_URL || '').replace(/\/+$/, ''); return MOVED[u.toLowerCase()] || u; };
 
 let win = null, tray = null, quitting = false, toldAboutTray = false;
 
